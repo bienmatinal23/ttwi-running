@@ -527,15 +527,11 @@ function renderPlan(){
   $('plSegs').innerHTML=b.plan.map(s=>`<div><i style="background:var(--z${s.z})"></i><span>${esc(s.label)}</span><span>${dur(s.sec)} · ${sp(s.kmh)}${s.inc!==S.inc?` · ${s.inc}%`:''}</span></div>`).join('');
 }
 
-/* ---------- 버튼 누르고 있으면 반복 ---------- */
+/* ---------- +/− 버튼: 한 번 누르면 한 칸 ---------- */
 function stepKey(k,d){
   if(k.startsWith('p:')){const n=k.slice(2),def=W[cur.wid].params[n];cur.p[n]=clamp(Math.round((cur.p[n]+d*def.st)*10)/10,def.min,def.max);if(cur.wid!=='prog'){S.params[cur.wid]={...cur.p};save()}renderPlan()}
   else{const f=FIELDS[k.slice(2)];f.set(f.get()+d*f.st());save();renderProfile()}}
 const actFn=b=>b.dataset.adj?()=>adjSpeed(+b.dataset.adj):(k=>{const d=+b.dataset.d;return()=>stepKey(k,d)})(b.dataset.st);
-let holdT=0,holdI=0;
-const stopHold=()=>{clearTimeout(holdT);clearInterval(holdI)};
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-st],[data-adj]');if(!b||e.button>0)return;stopHold();const fn=actFn(b);fn();holdT=setTimeout(()=>{holdI=setInterval(fn,110)},450)});
-['pointerup','pointercancel','blur'].forEach(ev=>addEventListener(ev,stopHold));
 
 /* ---------- 오디오 ---------- */
 let ac=null,fx=null,koVoice=null,muted=false,nextClick=0,clickN=0;
@@ -636,7 +632,7 @@ function progress(D){
 /* ---------- 이벤트 ---------- */
 document.addEventListener('click',e=>{
   const t=e.target;
-  const b=t.closest('[data-st],[data-adj]');if(b){if(e.detail===0)actFn(b)();return}
+  const b=t.closest('[data-st],[data-adj]');if(b){actFn(b)();return}
   const o=t.closest('[data-open]');if(o){openPlan(o.dataset.open);return}
   const g=t.closest('[data-go]');if(g){go(g.dataset.go);return}
   const st=t.closest('[data-set]');if(st){const k=st.dataset.set,v=st.dataset.v;if(k==='cond'){cur.cond=+v;renderPlan()}else{S[k]=v;save();renderProfile()}return}
