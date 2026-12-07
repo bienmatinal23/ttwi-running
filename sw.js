@@ -1,5 +1,5 @@
 // Offline support: the app page is fetched fresh when online and served from cache when not.
-const CACHE = 'ttwi-v2';
+const CACHE = 'ttwi-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
