@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>뛰뛰 러닝 메이트</title>
+<meta name="theme-color" content="#fbf8f2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="뛰뛰">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -670,6 +677,8 @@ addEventListener('pagehide',saveRun);
 addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').classList.remove('on');if($('run').classList.contains('on')&&e.key===' '&&!$('dlg').classList.contains('on')){e.preventDefault();$('playBtn').click()}});
 
 renderHome();
+/* 홈 화면에 설치한 앱으로 쓸 때 오프라인 지원. Claude 미리보기 안에서는 막혀 있어도 괜찮다 */
+try{if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
 </body>

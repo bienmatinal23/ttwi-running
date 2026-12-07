@@ -4,12 +4,21 @@
 
 ## 실행하기
 - `index.html`을 크롬이나 사파리로 열면 바로 실행된다. 설치할 것은 없다.
+- `manifest.webmanifest`, `icons/`, `sw.js`는 홈 화면 설치와 오프라인용이다.
 - 휴대폰에서 테스트하려면 같은 와이파이에서 간단한 서버를 띄운다.
   ```
   python3 -m http.server 8000
   ```
   그다음 휴대폰 브라우저에서 `http://<내 컴퓨터 IP>:8000` 으로 접속한다.
 - 제목 글꼴(Jua)만 구글 폰트에서 받는다. 인터넷이 없어도 기본 글꼴로 동작한다.
+
+## 휴대폰에 앱처럼 설치하기 (GitHub Pages)
+1. 저장소를 공개로 바꾼다: Settings → General → 맨 아래 Danger Zone → Change visibility → Public.
+   (무료 요금제에서는 공개 저장소만 Pages를 쓸 수 있다. 코드만 공개되고, 달리기 기록은 각자 휴대폰에만 저장된다.)
+2. Settings → Pages → Build and deployment → Source: Deploy from a branch, Branch: `main`, 폴더 `/ (root)` → Save.
+3. 1~2분 뒤 `https://bienmatinal23.github.io/ttwi-running/` 이 열린다.
+4. 휴대폰 크롬(삼성 인터넷)으로 열고 메뉴 → 홈 화면에 추가(또는 앱 설치). 아이폰은 사파리 공유 버튼 → 홈 화면에 추가.
+5. 한 번 열어 두면 와이파이가 없어도 열린다(`sw.js`가 저장해 둔다).
 
 ## v1에서 바뀐 핵심
 | v1 | v2 | 이유 |
