@@ -96,7 +96,9 @@ details.more .in{padding:0 16px 16px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;border-bottom:1px solid var(--line)}
 .row:last-child{border:0}
 .seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;gap:3px}
-.seg button{min-height:40px;min-width:64px;border-radius:10px;font-size:14px}
+.seg button{min-height:40px;min-width:54px;padding:0 8px;border-radius:10px;font-size:14px;white-space:nowrap}
+.row>span{flex:1 1 auto}
+.row>.seg,.row>.rep{flex:none}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:800}
 .bk{display:flex;flex-wrap:wrap;gap:8px}
 .bk button{min-height:46px;padding:0 14px;border-radius:12px;background:var(--card2);font-weight:700;font-size:14.5px}
@@ -235,9 +237,9 @@ const stepName=v=>v<6.5?'걷기':'달리기';
 
 /* ---------- 저장된 값 ---------- */
 const DEF=[{name:'워밍업',reps:1,steps:[{v:6,m:5}]},{name:'인터벌',reps:5,steps:[{v:9,m:2},{v:6,m:2}]},{name:'쿨다운',reps:1,steps:[{v:5.5,m:5}]}];
-const S=Object.assign({blocks:DEF,voice:'on',beep:'on',vib:'on'},store.get('s',{}));
+const S=Object.assign({blocks:DEF,voice:'on',beep:'on',vib:'on',metro:'off',bpm:170},store.get('s',{}));
 let H=store.get('h',null);
-if(!Array.isArray(H)){H=[];try{const old=JSON.parse(localStorage.getItem('ttwi2.h')||'[]');if(Array.isArray(old))H=old.filter(h=>h&&h.ts).map(h=>({ts:h.ts,sec:h.sec||0,km:h.km||0,done:!!h.done,txt:h.name||''}));const os=JSON.parse(localStorage.getItem('ttwi2.s')||'{}');for(const k of['voice','beep','vib'])if(os[k])S[k]=os[k]}catch(e){}store.set('h',H)}
+if(!Array.isArray(H)){H=[];try{const old=JSON.parse(localStorage.getItem('ttwi2.h')||'[]');if(Array.isArray(old))H=old.filter(h=>h&&h.ts).map(h=>({ts:h.ts,sec:h.sec||0,km:h.km||0,done:!!h.done,txt:h.name||''}));const os=JSON.parse(localStorage.getItem('ttwi2.s')||'{}');for(const k of['voice','beep','vib','bpm'])if(os[k])S[k]=os[k];if(os.metro&&os.metro!=='off')S.metro='run'}catch(e){}store.set('h',H)}
 const save=()=>store.set('s',S);
 
 /* ---------- 계획 ---------- */
@@ -289,8 +291,12 @@ $('day').addEventListener('click',e=>{const l=e.target.closest('[data-load]');if
   const d=e.target.closest('[data-delh]');if(d){const i=+d.dataset.delh;ask('이 기록을 지울까요?','지운 기록은 되돌릴 수 없어요.',[['취소',''],['삭제','red',()=>{H.splice(i,1);store.set('h',H);renderCal()}]])}});
 
 /* ---------- 소리·백업 ---------- */
-function renderSnd(){$('snd').innerHTML=[['voice','음성 안내'],['beep','안내음'],['vib','진동']].map(([k,t])=>`<div class="row"><span>${t}${k==='vib'?'<br><span class="sub">안드로이드에서만 돼요</span>':''}</span><div class="seg">${[['on','켜기'],['off','끄기']].map(([v,l])=>`<button data-set="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${l}</button>`).join('')}</div></div>`).join('')}
-$('snd').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;S[b.dataset.set]=b.dataset.v;save();renderSnd()});
+const segH=(k,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-set="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${l}</button>`).join('')}</div>`;
+function renderSnd(){$('snd').innerHTML=[['voice','음성 안내'],['beep','안내음'],['vib','진동']].map(([k,t])=>`<div class="row"><span>${t}${k==='vib'?'<br><span class="sub">안드로이드에서만 돼요</span>':''}</span>${segH(k,[['on','켜기'],['off','끄기']])}</div>`).join('')
+  +`<div class="row"><span>메트로놈<br><span class="sub">발 박자에 맞춰 딸깍 소리</span></span>${segH('metro',[['off','끄기'],['run','달릴 때'],['all','항상']])}</div>`
+  +`<div class="row"><span>메트로놈 박자<br><span class="sub">1분에 발이 닿는 횟수. 평소 박자보다 5% 이내로</span></span><div class="rep"><button data-bpm="-2" aria-label="박자 줄이기">−</button><b class="tn">${S.bpm}</b><button data-bpm="2" aria-label="박자 늘리기">+</button></div></div>`}
+$('snd').addEventListener('click',e=>{const m=e.target.closest('[data-bpm]');if(m){S.bpm=clamp(S.bpm+ +m.dataset.bpm,120,210);save();renderSnd();return}
+  const b=e.target.closest('[data-set]');if(!b)return;S[b.dataset.set]=b.dataset.v;save();renderSnd()});
 $('cpBtn').addEventListener('click',async()=>{const t=JSON.stringify({v:3,s:S,h:H});try{await navigator.clipboard.writeText(t);ask('복사했어요','메모 앱 같은 곳에 붙여 넣어 보관하세요.',[['확인','pri']])}catch(e){$('impTxt').value=t;ask('직접 복사해 주세요','아래 칸에 기록을 넣어 두었어요. 전체 선택해서 복사하세요.',[['확인','pri']])}});
 $('impBtn').addEventListener('click',()=>{try{const j=JSON.parse($('impTxt').value);if(!j||!Array.isArray(j.h))throw 0;
   const h=j.h.filter(x=>x&&typeof x.ts==='number').map(x=>({ts:x.ts,sec:+x.sec||0,km:+x.km||0,done:!!x.done,txt:String(x.txt||x.name||''),blocks:Array.isArray(x.blocks)?x.blocks:undefined}));
@@ -316,6 +322,10 @@ try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
 function say(x){if(S.voice!=='on')return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='ko-KR';if(koVoice)u.voice=koVoice;u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
 const buzz=p=>{if(S.vib!=='on')return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const vSay=v=>kmh(v).replace('.0','').replace('.',' 점 ')+' 킬로';
+let nextClick=0,clickN=0;
+const metroOn=v=>S.metro==='all'||(S.metro==='run'&&v>=6.5);
+function schedMetro(){if(!ac||!R||!R.running)return;const s=R.plan[R.i];if(!s||!metroOn(s.v)){nextClick=0;return}
+  if(nextClick<ac.currentTime)nextClick=ac.currentTime+.05;while(nextClick<ac.currentTime+.3){tone(nextClick,clickN%2?1500:1900,.03,.32);nextClick+=60/S.bpm;clickN++}}
 
 /* ---------- 달리기 ---------- */
 let R=null,loopT=0,lastNow=0,lastSec=-1,lastSave=0,wake=null;
@@ -335,7 +345,7 @@ async function enterRun(fresh){
 function resume(){if(!R||R.over)return;initAudio();R.running=true;lastNow=performance.now();$('run').classList.remove('paused');$('playBtn').textContent='일시정지';reqWake();
   clearInterval(loopT);loopT=setInterval(frame,100);if(R.shown!==R.i)enter(R.i);else say('다시 시작해요.')}
 function pause(){if(!R)return;R.running=false;clearInterval(loopT);$('run').classList.add('paused');$('playBtn').textContent='다시 시작';saveRun();say('일시정지. 러닝머신도 멈춰 주세요.');render(true)}
-function frame(){if(!R||R.over)return;const t=performance.now(),dt=(t-lastNow)/1000;lastNow=t;if(R.running){advance(dt);if(!R||R.over)return}render(false);if(t-lastSave>3000)saveRun()}
+function frame(){if(!R||R.over)return;const t=performance.now(),dt=(t-lastNow)/1000;lastNow=t;if(R.running){advance(dt);if(!R||R.over)return;schedMetro()}render(false);if(t-lastSave>3000)saveRun()}
 function advance(dt){let rem=dt;
   while(rem>1e-6&&R.i<R.plan.length){const s=R.plan[R.i],take=Math.min(rem,s.sec-R.into);R.into+=take;rem-=take;R.ran+=take;R.segRan[R.i]+=take;R.dist+=s.v*take/3600;if(R.into>=s.sec-1e-6){R.i++;R.into=0}}
   if(R.i>=R.plan.length){finish(true);return}if(R.shown!==R.i)enter(R.i)}
